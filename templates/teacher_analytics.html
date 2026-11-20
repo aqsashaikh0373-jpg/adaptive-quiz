@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Class analytics</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 2rem; }
+    th, td { border: 1px solid #ddd; padding: .4rem .6rem; text-align: center; }
+    td.name, th.name { text-align: left; }
+  </style>
+</head>
+<body>
+  <p><a href="{{ url_for('teacher') }}">&larr; Teacher dashboard</a></p>
+  <h1>Class analytics</h1>
+
+  <h2>Mastery heatmap</h2>
+  {% if students and topics %}
+  <table>
+    <tr><th class="name">Student</th>{% for t in topics %}<th>{{ t }}</th>{% endfor %}</tr>
+    {% for s in students %}
+    <tr>
+      <td class="name">{{ s.username }}</td>
+      {% for t in topics %}
+        {% set p = matrix.get(s.id, {}).get(t) %}
+        {% if p is none %}
+          <td style="color:#999;">&ndash;</td>
+        {% else %}
+          {# red (low) -> green (high) #}
+          <td style="background:hsl({{ (p * 120)|round|int }}, 65%, 78%);">{{ "%.0f"|format(p * 100) }}%</td>
+        {% endif %}
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p>No students or questions yet.</p>
+  {% endif %}
+
+  <h2>Model comparison: BKT vs ML</h2>
+  {% if report %}
+    <p>Task: predict whether the next attempt is correct. {{ report.rows }} rows from {{ report.students }} students,
+       {{ report.cv_folds }}-fold cross-validation grouped by student. Best ML model: <strong>{{ report.best_model }}</strong>.</p>
+    <table>
+      <tr><th class="name">Model</th><th>ROC-AUC</th><th>Accuracy</th><th>F1</th><th>Brier (lower is better)</th></tr>
+      {% set all_models = [("BKT (baseline)", report.baseline_bkt)] + report.models.items()|list %}
+      {% for name, m in all_models %}
+      <tr>
+        <td class="name">{{ name }}</td>
+        <td>{{ m.roc_auc if m.roc_auc is not none else "-" }}</td>
+        <td>{{ m.accuracy }}</td>
+        <td>{{ m.f1 }}</td>
+        <td>{{ m.brier }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>No trained model yet. Run <code>python export_training_data.py</code> then <code>python ml_train.py data/real_features.csv</code>.</p>
+  {% endif %}
+</body>
+</html>

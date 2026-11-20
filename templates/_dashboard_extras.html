@@ -1,0 +1,19 @@
+{# Include in dashboard.html where the recommended question is shown:  {% include "_dashboard_extras.html" %} #}
+{% if recommended_question and recommendation %}
+<section style="margin:1rem 0;padding:.75rem 1rem;border:1px solid #ccc;border-radius:8px;">
+  <h3 style="margin:0 0 .25rem;">Up next for you</h3>
+  <p style="margin:.25rem 0;">{{ recommendation.reason }}</p>
+  <p style="margin:.25rem 0;">
+    <a href="{{ url_for('question_page', question_id=recommended_question.id) }}">Start: {{ recommended_question.text[:80] }}</a>
+    (difficulty {{ recommended_question.difficulty }})
+  </p>
+  <p style="margin:.25rem 0;color:#555;">
+    Chance you solve it: {{ "%.0f"|format(recommendation.bkt_p_correct * 100) }}% (mastery model)
+    {% if recommendation.ml_p_correct is not none %}
+      &middot; {{ "%.0f"|format(recommendation.ml_p_correct * 100) }}% (ML model)
+    {% endif %}
+  </p>
+</section>
+{% endif %}
+<p><a href="{{ url_for('progress') }}">View my progress charts</a>
+{% if user.role == "teacher" %} &middot; <a href="{{ url_for('teacher_analytics') }}">Class analytics</a>{% endif %}</p>

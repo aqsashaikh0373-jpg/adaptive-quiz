@@ -1,0 +1,49 @@
+{# Include inside question.html, below the code editor:  {% include "_hint_widget.html" %} #}
+<div id="hint-box" style="margin:1rem 0;padding:.75rem 1rem;border:1px solid #ccc;border-radius:8px;">
+  <button type="button" id="hint-btn">Get a hint</button>
+  <span id="hint-left" style="margin-left:.5rem;color:#666;">{{ max_hints|default(2) }} hints available (each costs 2 points)</span>
+  <ol id="hint-list" style="margin:.5rem 0 0 1.2rem;"></ol>
+  <p id="hint-msg" style="color:#b00;margin:.25rem 0 0;"></p>
+</div>
+
+{% if question.concept_question %}
+<details style="margin:1rem 0;">
+  <summary>Concept check</summary>
+  <p>{{ question.concept_question }}</p>
+  <details><summary>Show answer</summary><p>{{ question.concept_answer }}</p></details>
+</details>
+{% endif %}
+
+<script>
+(function () {
+  const btn = document.getElementById("hint-btn");
+  const list = document.getElementById("hint-list");
+  const left = document.getElementById("hint-left");
+  const msg = document.getElementById("hint-msg");
+  btn.addEventListener("click", async function () {
+    const editor = document.querySelector("textarea[name=student_code]");
+    btn.disabled = true;
+    msg.textContent = "";
+    let canAskAgain = false;
+    try {
+      const res = await fetch("{{ url_for('question_hint', question_id=question.id) }}", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "X-CSRF-Token": "{{ csrf_token() }}"},
+        body: JSON.stringify({student_code: editor ? editor.value : ""})
+      });
+      const data = await res.json();
+      if (!res.ok) { msg.textContent = data.error || "Could not get a hint."; return; }
+      const li = document.createElement("li");
+      li.textContent = data.hint;
+      list.appendChild(li);
+      left.textContent = data.remaining + " hint(s) left";
+      canAskAgain = data.remaining > 0;
+    } catch (e) {
+      msg.textContent = "Network error. Try again.";
+      canAskAgain = true;
+    } finally {
+      btn.disabled = !canAskAgain;
+    }
+  });
+})();
+</script>

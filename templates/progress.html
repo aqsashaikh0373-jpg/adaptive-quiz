@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>My progress</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #ddd; padding: .4rem .6rem; text-align: left; }
+  </style>
+</head>
+<body>
+  <p><a href="{{ url_for('dashboard') }}">&larr; Dashboard</a></p>
+  <h1>My progress</h1>
+  {% if series %}
+    <h2>Mastery over time</h2>
+    <div style="position:relative;height:320px;"><canvas id="chart"></canvas></div>
+    <h2>Accuracy by topic</h2>
+    <table>
+      <tr><th>Topic</th><th>Attempts</th><th>Accuracy</th></tr>
+      {% for row in topic_stats %}
+      <tr><td>{{ row.topic }}</td><td>{{ row.attempts }}</td><td>{{ "%.0f"|format(row.accuracy * 100) }}%</td></tr>
+      {% endfor %}
+    </table>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+      const series = {{ series|tojson }};
+      const datasets = Object.keys(series).map(function (topic) {
+        return {label: topic, data: series[topic], tension: 0.25};
+      });
+      new Chart(document.getElementById("chart"), {
+        type: "line",
+        data: {datasets: datasets},
+        options: {
+          maintainAspectRatio: false,
+          parsing: false,
+          scales: {
+            x: {type: "linear", title: {display: true, text: "Practice step"}, ticks: {precision: 0}},
+            y: {min: 0, max: 1, title: {display: true, text: "Estimated mastery"}}
+          }
+        }
+      });
+    </script>
+  {% else %}
+    <p>No data yet. Solve a few questions and your mastery curve will appear here.</p>
+  {% endif %}
+</body>
+</html>
