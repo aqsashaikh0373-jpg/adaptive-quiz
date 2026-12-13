@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Add a question · Adaptive Quiz{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('teacher') }}">← Teacher dashboard</a></p>
+<header class="page-head">
+  <p class="muted">QUESTION LIBRARY</p>
+  <h1>Add a verified question</h1>
+  <p>The reference solution must pass each test before the question is saved.</p>
+</header>
+<form class="card" method="post">
+  <div class="grid grid-2">
+    <div>
+      <label for="topic">Topic</label>
+      <input id="topic" name="topic" maxlength="80" placeholder="e.g. loops" required value="{{ request.form.get('topic', '') }}" />
+    </div>
+    <div>
+      <label for="difficulty">Difficulty (1–5)</label>
+      <select id="difficulty" name="difficulty" required>
+        {% for value in range(1, 6) %}
+          <option value="{{ value }}" {% if request.form.get('difficulty') == value|string %}selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <label for="text">Question prompt</label>
+  <textarea id="text" name="text" required>{{ request.form.get('text', '') }}</textarea>
+  <label for="starter_code">Starter code shown to students</label>
+  <textarea id="starter_code" name="starter_code">{{ request.form.get('starter_code', '') }}</textarea>
+  <label for="tests">Tests (1–5, one assert statement per line)</label>
+  <textarea id="tests" name="tests" required placeholder="assert double(3) == 6">{{ request.form.get('tests', '') }}</textarea>
+  <label for="reference_solution">Reference solution</label>
+  <textarea id="reference_solution" name="reference_solution" required>{{ request.form.get('reference_solution', '') }}</textarea>
+  <label for="concept_question">Optional concept check</label>
+  <input id="concept_question" name="concept_question" value="{{ request.form.get('concept_question', '') }}" />
+  <label for="concept_answer">Optional explanation</label>
+  <textarea id="concept_answer" name="concept_answer">{{ request.form.get('concept_answer', '') }}</textarea>
+  <button type="submit">Verify and save question</button>
+</form>
+{% endblock %}

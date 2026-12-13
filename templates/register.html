@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h1>Create your account</h1>
+  <p>Join as a student to practice, build mastery, and track your progress.</p>
+  <form method="post">
+    <label for="username">Username</label>
+    <input id="username" name="username" maxlength="80" autocomplete="username" required />
+    <label for="password">Password (at least 8 characters)</label>
+    <input id="password" type="password" name="password" minlength="8" autocomplete="new-password" required />
+    <button type="submit">Create student account</button>
+  </form>
+  <hr />
+  <h2>Teacher demo</h2>
+  <p>Teacher accounts are not created through student registration. Set up the local demo teacher and sample questions, then sign in as <strong>teacher</strong> with password <strong>teacher123</strong>.</p>
+  <p><a class="button secondary" href="{{ url_for('seed_demo_data') }}">Set up teacher demo</a></p>
+  <p class="muted">Already set it up? <a href="{{ url_for('login') }}">Go to sign in</a>.</p>
+</div>
+{% endblock %}

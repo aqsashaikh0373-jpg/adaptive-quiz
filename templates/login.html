@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h1>Welcome back</h1>
+  <p>Sign in to continue your learning journey.</p>
+  <form method="post">
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" required />
+    <label for="password">Password</label>
+    <input id="password" type="password" name="password" autocomplete="current-password" required />
+    <button type="submit">Sign in</button>
+  </form>
+  <p class="muted">New here? <a href="{{ url_for('register') }}">Create a student account</a>.</p>
+  <hr />
+  <h2>Teacher demo</h2>
+  <p>Set up the local demo teacher account and sample questions, then sign in here.</p>
+  <p><a class="button secondary" href="{{ url_for('seed_demo_data') }}">Set up teacher demo</a></p>
+  <p class="muted">Demo sign-in: username <strong>teacher</strong>, password <strong>teacher123</strong>.</p>
+</div>
+{% endblock %}

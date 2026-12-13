@@ -7,3 +7,4 @@ __pycache__/
 data/
 models_saved/
 .pytest_cache/
+.venv/

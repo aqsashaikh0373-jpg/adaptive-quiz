@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{{ question.topic }} practice · Adaptive Quiz{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('dashboard') }}">← Back to dashboard</a></p>
+<header class="page-head">
+  <span class="pill">{{ question.topic }} · Level {{ question.difficulty }}</span>
+  <h1 style="margin-top:12px">Solve the challenge</h1>
+  <p>{{ question.text }}</p>
+</header>
+
+<section class="grid grid-2">
+  <article class="card">
+    <h2>Your solution</h2>
+    <form method="post">
+      <label for="student_code">Python code</label>
+      <textarea id="student_code" name="student_code" rows="14" spellcheck="false" required>{{ question.starter_code }}</textarea>
+      <p class="muted">Your solution is checked against {{ question.tests.splitlines()|length }} test cases.</p>
+      <button type="submit">Run tests and submit</button>
+    </form>
+  </article>
+  <aside class="card">
+    <h2>Starter code</h2>
+    <pre>{{ question.starter_code or '# Start writing your solution' }}</pre>
+    {% if question.concept_question %}
+      <h3>Think about this</h3>
+      <p>{{ question.concept_question }}</p>
+      {% if question.concept_answer %}
+        <details>
+          <summary>Reveal concept explanation</summary>
+          <p>{{ question.concept_answer }}</p>
+        </details>
+      {% endif %}
+    {% endif %}
+  </aside>
+</section>
+{% endblock %}

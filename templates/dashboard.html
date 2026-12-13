@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Your learning dashboard · Adaptive Quiz{% endblock %}
+{% block content %}
+<header class="page-head">
+  <p class="muted">STUDENT DASHBOARD</p>
+  <h1>Hi, {{ user.username }} 👋</h1>
+  <p>Your next practice is picked from the topic where you can make the most progress.</p>
+</header>
+
+<section class="grid grid-3" aria-label="Your learning stats">
+  <article class="card">
+    <div class="muted">POINTS EARNED</div>
+    <div class="metric">{{ stats.points if stats else 0 }}</div>
+  </article>
+  <article class="card">
+    <div class="muted">CURRENT STREAK</div>
+    <div class="metric">{{ stats.streak if stats else 0 }}</div>
+  </article>
+  <article class="card">
+    <div class="muted">QUESTIONS ATTEMPTED</div>
+    <div class="metric">{{ attempt_count }}</div>
+    <div class="muted">Across all topics</div>
+  </article>
+</section>
+
+<section class="grid grid-2" style="margin-top:18px">
+  <article class="card">
+    <h2>Recommended next</h2>
+    {% if recommended_question %}
+      <div class="question-card">
+        <span class="pill">{{ recommended_question.topic }} · Level {{ recommended_question.difficulty }}</span>
+        <strong>{{ recommended_question.text }}</strong>
+        <p class="muted">Practice your least-mastered available topic. Your mastery updates after each submission.</p>
+        <a class="button" href="{{ url_for('question_page', question_id=recommended_question.id) }}">Start this question</a>
+      </div>
+    {% else %}
+      <p>No questions are available yet. Ask your teacher to add practice questions.</p>
+    {% endif %}
+  </article>
+  <article class="card">
+    <h2>Topic mastery</h2>
+    {% if mastery_rows %}
+      {% for row in mastery_rows %}
+        <div style="margin-bottom:15px">
+          <div style="display:flex;justify-content:space-between;gap:12px">
+            <strong>{{ row.topic }}</strong><span class="muted">{{ row.predicted_level }} · {{ (row.p_know * 100)|round|int }}%</span>
+          </div>
+          <div class="progress" aria-label="{{ row.topic }} mastery"><span style="width:{{ ([row.p_know * 100, 100]|min)|round|int }}%"></span></div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p>Submit your first answer to start building a mastery profile.</p>
+    {% endif %}
+  </article>
+</section>
+
+<section class="card" style="margin-top:18px">
+  <h2>Recent practice</h2>
+  {% if recent_attempts %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question</th><th>Result</th><th>Tests</th><th>When</th></tr></thead>
+        <tbody>
+          {% for attempt in recent_attempts %}
+            {% set question = recent_questions.get(attempt.question_id) %}
+            <tr>
+              <td>{{ question.topic if question else 'Question' }}{% if question %} — {{ question.text }}{% endif %}</td>
+              <td>{{ 'Passed' if attempt.correct else 'Keep practicing' }}</td>
+              <td>{{ attempt.tests_passed }}</td>
+              <td>{{ attempt.created_at.strftime('%b %d, %H:%M') }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>Your completed questions will appear here.</p>
+  {% endif %}
+</section>
+
+<section class="card" style="margin-top:18px">
+  <h2>Practice library</h2>
+  {% if available_questions %}
+    <div class="grid grid-2">
+      {% for question in available_questions %}
+        <article class="question-card">
+          <span class="pill">{{ question.topic }} · Level {{ question.difficulty }}</span>
+          <strong>{{ question.text }}</strong>
+          <a href="{{ url_for('question_page', question_id=question.id) }}">Open question →</a>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>There are no questions in the library yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

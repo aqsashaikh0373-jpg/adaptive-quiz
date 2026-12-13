@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Teacher dashboard · Adaptive Quiz{% endblock %}
+{% block content %}
+<header class="page-head">
+  <p class="muted">CLASS OVERVIEW</p>
+  <h1>Teacher dashboard</h1>
+  <p>Monitor practice activity and identify topics that need more support.</p>
+</header>
+<section class="grid grid-3">
+  <article class="card"><div class="muted">STUDENTS</div><div class="metric">{{ student_count }}</div></article>
+  <article class="card"><div class="muted">QUESTIONS</div><div class="metric">{{ question_count }}</div></article>
+  <article class="card" style="display:flex;align-items:center">
+    <a class="button" href="{{ url_for('new_question') }}">Add a question</a>
+  </article>
+</section>
+
+<section class="card" style="margin-top:18px">
+  <h2>Mastery overview</h2>
+  {% if mastery_rows %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>Topic</th><th>Mastery</th><th>Estimated level</th></tr></thead>
+        <tbody>
+          {% for mastery, student in mastery_rows %}
+            <tr>
+              <td>{{ student.username }}</td>
+              <td>{{ mastery.topic }}</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="progress" style="width:130px"><span style="width:{{ ([mastery.p_know * 100, 100]|min)|round|int }}%"></span></div>
+                  {{ (mastery.p_know * 100)|round|int }}%
+                </div>
+              </td>
+              <td>{{ mastery.predicted_level }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>Mastery data will appear when students submit answers.</p>
+  {% endif %}
+</section>
+
+<section class="card" style="margin-top:18px">
+  <h2>Recent student attempts</h2>
+  {% if recent_attempts %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>Topic</th><th>Result</th><th>Tests</th><th>Submitted</th></tr></thead>
+        <tbody>
+          {% for attempt, student, question in recent_attempts %}
+            <tr>
+              <td>{{ student.username }}</td>
+              <td>{{ question.topic }}</td>
+              <td>{{ 'Passed' if attempt.correct else 'Needs practice' }}</td>
+              <td>{{ attempt.tests_passed }}</td>
+              <td>{{ attempt.created_at.strftime('%b %d, %H:%M') }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>Recent student activity will appear here.</p>
+  {% endif %}
+</section>
+{% endblock %}

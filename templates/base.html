@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Adaptive Quiz{% endblock %}</title>
+    <style>
+      :root { color-scheme: light; --ink: #182331; --muted: #667487; --blue: #3267e3; --line: #e7ebf1; --surface: #fff; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #f4f6fa; color: var(--ink); font: 15px/1.55 Inter, "Segoe UI", Arial, sans-serif; }
+      a { color: var(--blue); }
+      .container { max-width: 1120px; margin: 0 auto; padding: 0 24px 48px; }
+      .topbar { background: var(--surface); border-bottom: 1px solid var(--line); margin-bottom: 32px; }
+      nav { max-width: 1120px; margin: auto; padding: 15px 24px; display: flex; align-items: center; gap: 18px; }
+      .brand { color: var(--ink); font-size: 18px; font-weight: 750; text-decoration: none; margin-right: auto; }
+      .nav-link { color: #465469; text-decoration: none; font-weight: 600; }
+      .nav-link:hover { color: var(--blue); }
+      h1, h2, h3 { line-height: 1.2; }
+      h1 { font-size: clamp(26px, 4vw, 36px); margin: 0 0 8px; }
+      h2 { font-size: 20px; margin: 0 0 16px; }
+      p { color: var(--muted); }
+      .page-head { margin: 0 0 24px; }
+      .grid { display: grid; gap: 18px; }
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .card { background: var(--surface); padding: 22px; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 5px 20px rgba(26, 42, 68, .035); }
+      .metric { font-size: 28px; font-weight: 750; margin: 6px 0 0; color: var(--ink); }
+      .muted { color: var(--muted); font-size: 13px; }
+      .button, button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--blue); color: white; padding: 10px 15px; border: 0; border-radius: 9px; font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; }
+      .button:hover, button:hover { background: #2454c5; color: white; }
+      .button.secondary { color: var(--ink); background: #edf1f7; }
+      input, select, textarea { width: 100%; padding: 11px 12px; margin: 5px 0 14px; border: 1px solid #d7dde7; border-radius: 8px; font: inherit; background: #fff; }
+      textarea { min-height: 100px; resize: vertical; font-family: Consolas, monospace; }
+      label { display: block; font-size: 14px; font-weight: 650; }
+      table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      th, td { border-bottom: 1px solid var(--line); padding: 11px 9px; text-align: left; vertical-align: top; }
+      th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+      .table-wrap { overflow-x: auto; }
+      .flash { padding: 12px 16px; margin-bottom: 18px; border-radius: 9px; background: #eaf7ef; color: #17643a; }
+      .flash.error { background: #fff0ed; color: #a83420; }
+      .question-card { display: flex; flex-direction: column; gap: 8px; }
+      .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; background: #eef2ff; color: #3b53a4; font-size: 12px; font-weight: 650; }
+      .progress { height: 8px; background: #edf0f4; border-radius: 8px; overflow: hidden; }
+      .progress span { display: block; height: 100%; background: var(--blue); }
+      pre { overflow: auto; padding: 15px; border-radius: 9px; background: #f3f5f8; font: 13px/1.55 Consolas, monospace; }
+      @media (max-width: 700px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } .container { padding-left: 16px; padding-right: 16px; } nav { padding-left: 16px; padding-right: 16px; gap: 12px; flex-wrap: wrap; } }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <nav>
+        <a class="brand" href="{{ url_for('index') }}">Adaptive Quiz</a>
+        {% if current_user.is_authenticated %}
+          <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+          {% if current_user.role == 'teacher' %}<a class="nav-link" href="{{ url_for('teacher') }}">Teacher</a>{% endif %}
+          <a class="nav-link" href="{{ url_for('logout') }}">Sign out</a>
+        {% else %}
+          <a class="nav-link" href="{{ url_for('login') }}">Sign in</a>
+          <a class="nav-link" href="{{ url_for('register') }}">Create account</a>
+        {% endif %}
+      </nav>
+    </div>
+    <div class="container">
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="flash" role="status">{{ messages[0] }}</div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </body>
+</html>
